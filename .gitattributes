@@ -1,0 +1,4 @@
+mgba/* -text
+*.wasm binary
+*.data binary
+*.png binary
