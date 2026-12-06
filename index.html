@@ -788,6 +788,11 @@ function loop(now) {
 // ---------- start ----------
 // The service worker gives offline play and the isolation headers GBA needs.
 if ('serviceWorker' in navigator && window.isSecureContext && location.hostname !== 'claude.ai') {
+  // When a new version takes control (e.g. updating from v1), reload once so GBA gets isolation.
+  let swReloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!window.crossOriginIsolated && !swReloading) { swReloading = true; try { sessionStorage.removeItem('coi-reload'); } catch (e) {} location.reload(); }
+  });
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
     if (!window.crossOriginIsolated) {
       let n = 0; try { n = +sessionStorage.getItem('coi-reload') || 0; } catch (e) {}
