@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-title" content="Pocket GB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Pocket GB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a modern handheld — quiet graphite shell, the game screen is the hero.
+IDEA: a phone-sized console where the whole lower half is the controller.
+PICTURE: the live screen inside a soft bezel; glassy D-pad and A/B under the thumbs.
+COLOUR and TYPE: graphite #121316, bezel #0a0b0d, coral accent #f2545b on A/B; Space Grotesk.
+LAYOUT: portrait = bar, screen, controller. Landscape = screen centred, controls at the sides.
+*/
+:root{color-scheme:dark;--bg:#121316;--shell:#1a1c20;--bezel:#0a0b0d;--ink:#eceef2;--mute:#8b909a;--acc:#f2545b;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.14);--op:1;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Space Grotesk",system-ui,sans-serif;overflow:hidden;
+  overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr;padding:calc(var(--st) + 6px) calc(var(--sr) + 12px) calc(var(--sb) + 8px) calc(var(--sl) + 12px)}
+.bar{display:flex;align-items:center;gap:8px;height:44px;position:relative;z-index:5}
+.bar h1{font-size:16px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+.bar h1 small{color:var(--mute);font-weight:500;margin-left:6px}
+.ib{height:40px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:var(--glass);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.ib:active,.ib.on{background:var(--glass2)}
+.ib.on{color:var(--acc)}
+.ib svg{width:20px;height:20px}
+.scr{position:relative;margin:6px auto 0;width:100%;max-width:min(100%,calc((100vh - 360px) * 10 / 9));aspect-ratio:10/9;background:var(--bezel);border-radius:14px;padding:10px;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#000}
+.empty{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;border-radius:4px;
+  background:radial-gradient(120% 90% at 50% 0%,#2a2d33,#14161a)}
+.empty p{margin:0;color:var(--mute);font-size:14px;max-width:30ch}
+.big{height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(242,84,91,.35)}
+.paused{position:absolute;inset:10px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:4px;font-weight:700;letter-spacing:.5px}
+#pad{position:relative;touch-action:none;opacity:var(--op)}
+/* d-pad */
+.dpad{position:absolute;width:var(--ds,156px);height:var(--ds,156px);left:4%;top:50%;transform:translateY(-58%)}
+.dpad .ring{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.04),rgba(255,255,255,0) 70%)}
+.dpad svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.dpad .arm{fill:#2a2d33;transition:fill .05s}
+.dpad .arm.on{fill:#454a53}
+.dpad .tri{fill:#6d7380}
+.dpad .arm.on+.tri,.dpad .tri.on{fill:var(--ink)}
+/* A/B */
+.ab{position:absolute;right:4%;top:50%;width:calc(var(--bs,76px) * 2.25);height:calc(var(--bs,76px) * 1.9);transform:translateY(-58%)}
+.btn{position:absolute;width:var(--bs,76px);height:var(--bs,76px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;
+  background:linear-gradient(180deg,#f5666c,#d9434a);color:#fff;box-shadow:0 7px 0 #8f262b,0 12px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25);transition:transform .05s,box-shadow .05s}
+.btn.on{transform:translateY(5px);box-shadow:0 2px 0 #8f262b,0 4px 8px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.2)}
+.btn.a{right:0;top:0}.btn.b{left:0;bottom:0}
+.pills{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:flex;gap:22px}
+.pill{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);font-size:11px;letter-spacing:.6px}
+.pill i{display:block;width:58px;height:20px;border-radius:10px;background:#2a2d33;box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05)}
+.pill.on i{background:#4a4f58}
+.ff{position:absolute;left:50%;top:10%;transform:translateX(-50%);height:36px;padding:0 14px;border-radius:18px;background:var(--glass);display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.ff.on{color:var(--acc);background:var(--glass2)}
+/* landscape */
+@media (orientation:landscape) and (max-height:600px){
+  #app{grid-template-rows:auto 1fr;grid-template-columns:1fr}
+  .bar{position:absolute;top:calc(var(--st) + 4px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);height:40px;pointer-events:none}
+  .bar>*{pointer-events:auto}.bar h1{opacity:.7}
+  .scr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;height:calc(100vh - 20px - var(--sb));width:auto;max-width:none;padding:6px;border-radius:10px}
+  .empty,.paused{inset:6px}
+  #pad{position:absolute;inset:0}
+  .dpad{left:calc(var(--sl) + 3%);top:58%}
+  .ab{right:calc(var(--sr) + 3%);top:58%}
+  .pills{bottom:calc(var(--sb) + 10px);left:auto;right:calc(var(--sr) + 3%);transform:none;gap:14px}
+  .pills.l{left:calc(var(--sl) + 3%);right:auto}
+  .ff{top:auto;bottom:calc(var(--sb) + 10px);left:calc(var(--sl) + 3%);transform:none}
+}
+/* ---------- invisible controls mode ---------- */
+body.inv #app{padding:0;display:block}
+body.inv .bar{position:fixed;top:calc(var(--st) + 4px);left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);height:40px;z-index:6;pointer-events:none;justify-content:flex-end}
+body.inv .bar h1{display:none}
+body.inv .bar .ib{pointer-events:auto;background:rgba(255,255,255,.07);opacity:.6;height:34px;min-width:40px;font-size:13px}
+body.inv .scr{position:fixed;left:0;right:0;top:calc(var(--st) + 46px);width:100vw;max-width:none;height:auto;aspect-ratio:10/9;margin:0;padding:0;border-radius:0;box-shadow:none;background:#000;transform:none}
+body.inv canvas{border-radius:0}
+body.inv .empty,body.inv .paused{inset:0;border-radius:0}
+body.inv #pad{position:fixed;inset:0;z-index:4;opacity:1}
+body:not(.loaded) #pad{pointer-events:none}
+body.inv .dpad{position:fixed;left:calc(var(--sl) + 22px);top:auto;bottom:calc(var(--sb) + 130px);transform:none;opacity:var(--gh);transition:opacity .3s}
+body.inv .dpad.act{opacity:calc(var(--gh) + .3);transition:none}
+body.inv .dpad .arm{fill:rgba(255,255,255,.35)}body.inv .dpad .arm.on{fill:rgba(255,255,255,.8)}
+body.inv .dpad .tri{fill:rgba(0,0,0,.35)}body.inv .dpad circle{fill:rgba(255,255,255,.2)}
+body.inv .dpad svg{filter:none}
+body.inv .ab{position:fixed;right:calc(var(--sr) + 20px);top:auto;bottom:calc(var(--sb) + 130px);transform:none;opacity:var(--gh);transition:opacity .3s}
+body.inv .ab.act{opacity:calc(var(--gh) + .3);transition:none}
+body.inv .btn{background:rgba(255,255,255,.3);box-shadow:none;transition:background .05s,transform .05s}
+body.inv .btn.on{background:rgba(255,255,255,.75);color:#111;transform:scale(.93)}
+body.inv .pills{position:fixed;left:50%;right:auto;bottom:calc(var(--sb) + 12px);transform:translateX(-50%);opacity:.55;gap:26px}
+body.inv .ff{position:fixed;top:calc(var(--st) + 7px);left:calc(var(--sl) + 10px);bottom:auto;transform:none;z-index:6;opacity:.6;height:34px}
+body.inv .ff.on{opacity:1}
+@media (orientation:landscape){
+  body.inv .scr{top:0;bottom:0;left:50%;right:auto;height:100vh;width:auto;transform:translateX(-50%)}
+  body.inv.stretch .scr{left:var(--sl);right:var(--sr);width:auto;aspect-ratio:auto;transform:none}
+  body.inv .dpad{bottom:calc(var(--sb) + 40px);left:calc(var(--sl) + 28px)}
+  body.inv .ab{bottom:calc(var(--sb) + 76px);right:calc(var(--sr) + 28px)}
+  body.inv .pills{bottom:calc(var(--sb) + 10px);left:auto;right:calc(var(--sr) + 24px);transform:none;gap:16px}
+  body.inv .pill i{width:50px}
+}
+#hapl{position:fixed;left:-100px;top:0;opacity:0;pointer-events:none}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.55);touch-action:pan-y}
+.sheet.open{display:flex;align-items:flex-end;justify-content:center}
+.card{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--shell);border-radius:22px 22px 0 0;padding:18px 18px calc(var(--sb) + 18px);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.card h2{font-size:20px;margin:0 0 4px}
+.card h3{font-size:13px;color:var(--mute);font-weight:500;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{background:var(--glass);border:0;border-radius:14px;padding:10px 8px;min-height:64px;text-align:center;font-size:14px}
+.slot small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.slot:active{background:var(--glass2)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .ib{flex:1 1 auto}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.pal{width:56px;height:44px;border-radius:12px;border:2px solid transparent;padding:0;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;background:none}
+.pal.on{border-color:var(--acc)}
+.pal span{display:block}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+label.rng{display:grid;grid-template-columns:7em 1fr;align-items:center;gap:10px;font-size:14px}
+.note{color:var(--mute);font-size:12.5px;margin:14px 0 0}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 56px);transform:translateX(-50%);background:#2a2d33;padding:9px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <h1 id="ttl">Pocket GB<small>Game Boy emulator</small></h1>
+    <button class="ib" id="bQS" aria-label="Quick save">Save</button>
+    <button class="ib" id="bQL" aria-label="Quick load">Load</button>
+    <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div class="scr" id="scr">
+    <canvas id="cv" width="160" height="144"></canvas>
+    <div class="empty" id="empty">
+      <button class="big" id="bOpen">Load a game</button>
+      <p>Pick a <b>.gb</b> file from the Files app. It stays on this device, and next time it opens right where you left off.</p>
+    </div>
+    <div class="paused" id="paused">Paused</div>
+  </div>
+  <div id="pad">
+    <div class="ff" id="ff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span id="ffl">Fast</span></div>
+    <div class="dpad" id="dpad"><div class="ring"></div>
+      <svg viewBox="0 0 100 100">
+        <path class="arm" id="dU" d="M36 4h28a4 4 0 0 1 4 4v28L50 50 32 36V8a4 4 0 0 1 4-4z"/><path class="tri" d="M50 12l7 10H43z"/>
+        <path class="arm" id="dD" d="M36 96h28a4 4 0 0 0 4-4V64L50 50 32 64v28a4 4 0 0 0 4 4z"/><path class="tri" d="M50 88l7-10H43z"/>
+        <path class="arm" id="dL" d="M4 36v28a4 4 0 0 0 4 4h28L50 50 36 32H8a4 4 0 0 0-4 4z"/><path class="tri" d="M12 50l10-7v14z"/>
+        <path class="arm" id="dR" d="M96 36v28a4 4 0 0 1-4 4H64L50 50 64 32h28a4 4 0 0 1 4 4z"/><path class="tri" d="M88 50l-10-7v14z"/>
+        <circle cx="50" cy="50" r="9" fill="#23262b"/>
+      </svg>
+    </div>
+    <div class="ab" id="ab"><div class="btn b" id="kB">B</div><div class="btn a" id="kA">A</div></div>
+    <div class="pills" id="pills"><div class="pill" id="kSel"><i></i>SELECT</div><div class="pill" id="kSta"><i></i>START</div></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="card" id="card">
+    <h2 id="mTitle">Menu</h2>
+    <h3>Save states</h3>
+    <div class="grid" id="slots"></div>
+    <div class="row" style="margin-top:8px"><button class="ib" id="mModeSave">Saving to slot</button><button class="ib" id="mModeLoad">Loading from slot</button></div>
+    <h3>Game</h3>
+    <div class="row">
+      <button class="ib" id="mOpen">Load another game</button>
+      <button class="ib" id="mReset">Restart</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="ib" id="mExport">Back up save file</button>
+      <button class="ib" id="mImport">Restore a save</button>
+    </div>
+    <h3>Screen colours</h3>
+    <div class="sw" id="pals"></div>
+    <h3>Controls</h3>
+    <div class="row" style="margin-bottom:8px">
+      <button class="ib" id="mInv">Invisible controls</button>
+      <button class="ib" id="mHap">Haptics</button>
+      <button class="ib" id="mStretch">Landscape: fit</button>
+    </div>
+    <label class="rng">Hint strength<input type="range" id="rGh" min="0" max="60"></label>
+    <label class="rng">Volume<input type="range" id="rVol" min="0" max="100"></label>
+    <label class="rng">Fast speed<input type="range" id="rFF" min="2" max="8" step="1"></label>
+    <label class="rng">Button size<input type="range" id="rSize" min="80" max="130"></label>
+    <label class="rng">Opacity<input type="range" id="rOp" min="30" max="100"></label>
+    <div class="row" style="margin-top:8px"><button class="ib" id="mFFmode">Fast button: toggle</button></div>
+    <p class="note">Your in-game save is kept on this device automatically, and the game also snapshots itself when you leave the app. Use “Back up save file” now and then. If Safari clears website data, local saves are gone. Keyboard: arrows, Z = B, X = A, Enter = Start, Shift = Select, Space = fast. Game controllers work too.</p>
+    <div class="row" style="margin-top:14px"><button class="big" id="mClose" style="flex:1">Resume</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<label id="hapl" aria-hidden="true"><input type="checkbox" switch id="hap" tabindex="-1"></label>
+<input type="file" id="fRom" accept=".gb,.gbc,.bin,application/octet-stream" hidden>
+<input type="file" id="fSav" accept=".sav,.srm,.json,application/json,application/octet-stream" hidden>
+
+<script src="gb.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), img = ctx.createImageData(160, 144), px32 = new Uint32Array(img.data.buffer);
+const PALS = [
+  ['Classic', ['#e0f8d0','#88c070','#346856','#081820']],
+  ['Pocket', ['#e8e8e8','#a0a0a0','#585858','#101010']],
+  ['Mint', ['#f4fff4','#9cd8b0','#3a7a68','#13262a']],
+  ['Dusk', ['#fff1dc','#e8a07a','#8a4a6a','#2a1838']],
+  ['Ice', ['#eef8ff','#8ec4e8','#3c6a9a','#101a30']],
+  ['Night', ['#d8e0e8','#7c8a9c','#3c4656','#0c0f14']],
+];
+let gb = null, romName = '', running = false, paused = false, ff = false, ffHold = false;
+const S = Object.assign({ pal: 0, vol: 60, ffs: 3, size: 100, op: 100, ffToggle: true, slot: 0, inv: true, gh: 18, hap: true, stretch: false }, load('pgb-settings') || {});
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function saveSettings() { try { localStorage.setItem('pgb-settings', JSON.stringify(S)); } catch (e) {} }
+let palette = new Uint32Array(4);
+function setPal(i) {
+  S.pal = i; const p = PALS[i][1];
+  for (let k = 0; k < 4; k++) { const h = parseInt(p[k].slice(1), 16); palette[k] = 0xFF000000 | ((h & 0xFF) << 16) | (h & 0xFF00) | (h >> 16); }
+  document.querySelectorAll('.pal').forEach((b, j) => b.classList.toggle('on', j === i));
+  if (gb) draw(); saveSettings();
+}
+function draw() { const fb = gb.fb; for (let i = 0; i < 23040; i++) px32[i] = palette[fb[i]]; ctx.putImageData(img, 0, 0); }
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1600); }
+
+// ---------- storage (IndexedDB) ----------
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res) => {
+    try { const r = indexedDB.open('pocketgb', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return dbp;
+}
+async function put(k, v) { const d = await db(); if (!d) return false; return new Promise(r => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => r(true); t.onerror = () => r(false); } catch (e) { r(false); } }); }
+async function get(k) { const d = await db(); if (!d) return null; return new Promise(r => { try { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result ?? null); q.onerror = () => r(null); } catch (e) { r(null); } }); }
+
+// ---------- audio ----------
+let actx = null, node = null;
+function startAudio() {
+  if (actx) { if (actx.state !== 'running') actx.resume().catch(() => {}); return; }
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    node = actx.createScriptProcessor(1024, 0, 2);
+    node.onaudioprocess = e => {
+      const L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1);
+      const ap = gb && gb.apu;
+      if (!ap || paused || !running) { L.fill(0); R.fill(0); return; }
+      for (let i = 0; i < L.length; i++) {
+        if (ap.rd !== ap.wr) { L[i] = ap.bufL[ap.rd]; R[i] = ap.bufR[ap.rd]; ap.rd = (ap.rd + 1) % ap.bufSize; }
+        else { L[i] = R[i] = 0; }
+      }
+    };
+    node.connect(actx.destination);
+    if (gb) gb.apu.setRate(actx.sampleRate);
+  } catch (e) { actx = null; }
+}
+
+// ---------- game lifecycle ----------
+async function boot(bytes, name, resume) {
+  gb = new GB(bytes); romName = name;
+  gb.apu.volume = S.vol / 100;
+  if (actx) gb.apu.setRate(actx.sampleRate);
+  const sav = await get('sav:' + gb.title);
+  if (sav && sav.length === gb.ram.length) gb.ram.set(sav);
+  if (resume) { const st = await get('state:' + gb.title + ':auto'); if (st) try { gb.loadState(st); } catch (e) { gb.reset(); } }
+  gb.ramDirty = false;
+  $('empty').style.display = 'none'; document.body.classList.add('loaded');
+  $('ttl').innerHTML = ''; $('ttl').append(document.createTextNode(gb.title));
+  running = true; paused = false; $('paused').style.display = 'none';
+  renderSlots();
+}
+$('bOpen').onclick = () => { startAudio(); $('fRom').click(); };
+$('mOpen').onclick = () => { closeMenu(); $('fRom').click(); };
+$('fRom').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (gb) await persist();
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  if (bytes.length < 0x8000) { toast('That file is too small to be a game'); return; }
+  await put('rom', { name: f.name, bytes });
+  await boot(bytes, f.name, true);
+  toast('Loaded ' + gb.title);
+};
+async function persist() {
+  if (!gb) return;
+  if (gb.battery && gb.ramDirty) { gb.ramDirty = false; await put('sav:' + gb.title, gb.ram.slice()); }
+  try { await put('state:' + gb.title + ':auto', gb.saveState()); } catch (e) {}
+}
+setInterval(() => { if (gb && gb.battery && gb.ramDirty) { gb.ramDirty = false; put('sav:' + gb.title, gb.ram.slice()); } }, 2000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); setPause(true); } });
+window.addEventListener('pagehide', persist);
+
+// ---------- save states ----------
+let slotMode = 'save';
+async function renderSlots() {
+  const el = $('slots'); el.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const b = document.createElement('button'); b.className = 'slot';
+    const meta = gb ? await get('meta:' + gb.title + ':' + i) : null;
+    b.append(document.createTextNode('Slot ' + (i + 1)));
+    const s = document.createElement('small');
+    s.textContent = meta ? new Date(meta).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Empty';
+    b.append(s);
+    b.onclick = () => slotMode === 'save' ? saveSlot(i) : loadSlot(i);
+    el.append(b);
+  }
+  $('mModeSave').classList.toggle('on', slotMode === 'save');
+  $('mModeLoad').classList.toggle('on', slotMode === 'load');
+}
+async function saveSlot(i) {
+  if (!gb) return;
+  const ok = await put('state:' + gb.title + ':' + i, gb.saveState());
+  await put('meta:' + gb.title + ':' + i, Date.now());
+  S.slot = i; saveSettings();
+  toast(ok ? 'Saved to slot ' + (i + 1) : 'Could not save on this device'); renderSlots();
+}
+async function loadSlot(i) {
+  if (!gb) return;
+  const st = await get('state:' + gb.title + ':' + i);
+  if (!st) { toast('Slot ' + (i + 1) + ' is empty'); return; }
+  gb.loadState(st); S.slot = i; saveSettings(); draw(); toast('Loaded slot ' + (i + 1)); closeMenu();
+}
+$('mModeSave').onclick = () => { slotMode = 'save'; renderSlots(); };
+$('mModeLoad').onclick = () => { slotMode = 'load'; renderSlots(); };
+$('bQS').onclick = () => saveSlot(S.slot);
+$('bQL').onclick = () => loadSlot(S.slot);
+
+// ---------- save file import/export ----------
+let downloads = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+$('mExport').onclick = async () => {
+  if (!gb || !gb.battery) { toast('This game has no save file'); return; }
+  let bin = ''; for (let i = 0; i < gb.ram.length; i++) bin += String.fromCharCode(gb.ram[i]);
+  const json = JSON.stringify({ pocketgb: 1, game: gb.title, saved: new Date().toString(), sav: btoa(bin) });
+  const name = gb.title.replace(/[^\w -]/g, '') + ' save.json';
+  const blob = new Blob([json], { type: 'application/json' });
+  try {
+    if (downloads) { await downloads.save({ filename: name, data: blob }); toast('Save file backed up'); return; }
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Save file downloaded');
+  } catch (e) { toast('Backup was cancelled'); }
+};
+$('mImport').onclick = () => { if (!gb) { toast('Load a game first'); return; } $('fSav').click(); };
+$('fSav').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !gb) return;
+  let b = new Uint8Array(await f.arrayBuffer());
+  if (b[0] === 0x7B) { try { const j = JSON.parse(new TextDecoder().decode(b)); const bin = atob(j.sav); b = Uint8Array.from(bin, ch => ch.charCodeAt(0)); } catch (err) { toast('That backup file is damaged'); return; } }
+  if (b.length < gb.ram.length) { toast('That save is the wrong size'); return; }
+  gb.ram.set(b.subarray(0, gb.ram.length)); await put('sav:' + gb.title, gb.ram.slice());
+  gb.reset(); toast('Save imported, game restarted'); closeMenu();
+};
+$('mReset').onclick = () => { if (gb) { gb.reset(); toast('Restarted'); } closeMenu(); };
+
+// ---------- menu ----------
+function setPause(p) { paused = p; $('paused').style.display = p && gb ? 'flex' : 'none'; }
+function openMenu() { setPause(true); renderSlots(); $('sheet').classList.add('open'); }
+function closeMenu() { $('sheet').classList.remove('open'); setPause(false); startAudio(); }
+$('bMenu').onclick = openMenu; $('mClose').onclick = closeMenu;
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeMenu(); };
+$('paused').onclick = () => setPause(false);
+PALS.forEach((p, i) => { const b = document.createElement('button'); b.className = 'pal'; b.setAttribute('aria-label', p[0]);
+  p[1].forEach(c => { const s = document.createElement('span'); s.style.background = c; b.append(s); }); b.onclick = () => setPal(i); $('pals').append(b); });
+function applyControls() {
+  document.documentElement.style.setProperty('--ds', (156 * S.size / 100) + 'px');
+  document.documentElement.style.setProperty('--bs', (76 * S.size / 100) + 'px');
+  document.documentElement.style.setProperty('--op', S.op / 100);
+  $('mFFmode').textContent = 'Fast button: ' + (S.ffToggle ? 'tap to toggle' : 'hold');
+  $('ffl').textContent = 'Fast ×' + S.ffs;
+  if (gb) gb.apu.volume = S.vol / 100;
+  document.body.classList.toggle('inv', S.inv);
+  document.body.classList.toggle('stretch', S.stretch);
+  document.documentElement.style.setProperty('--gh', S.gh / 100);
+  $('mInv').textContent = S.inv ? 'Invisible controls' : 'Visible controls'; $('mInv').classList.toggle('on', S.inv);
+  $('mHap').textContent = 'Haptics ' + (S.hap ? 'on' : 'off'); $('mHap').classList.toggle('on', S.hap);
+  $('mStretch').textContent = 'Landscape: ' + (S.stretch ? 'stretch' : 'fit');
+  $('dpad').style.left = $('dpad').style.top = $('dpad').style.bottom = '';
+}
+$('mInv').onclick = () => { S.inv = !S.inv; applyControls(); saveSettings(); };
+$('mHap').onclick = () => { S.hap = !S.hap; applyControls(); saveSettings(); if (S.hap) buzz(); };
+$('mStretch').onclick = () => { S.stretch = !S.stretch; applyControls(); saveSettings(); };
+function buzz() {
+  if (!S.hap) return;
+  try { if (navigator.vibrate) navigator.vibrate(8); else $('hapl').click(); } catch (e) {}
+}
+[['rVol', 'vol'], ['rFF', 'ffs'], ['rSize', 'size'], ['rOp', 'op'], ['rGh', 'gh']].forEach(([id, k]) => {
+  $(id).value = S[k]; $(id).oninput = e => { S[k] = +e.target.value; applyControls(); saveSettings(); };
+});
+$('mFFmode').onclick = () => { S.ffToggle = !S.ffToggle; applyControls(); saveSettings(); };
+
+// ---------- input ----------
+// key bits: 0 right,1 left,2 up,3 down,4 A,5 B,6 select,7 start
+const touches = new Map();
+let kbKeys = 0, padKeys = 0, touchKeys = 0, shown = 0;
+function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; }
+function inRect(el, x, y, pad = 10) { const r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+function zoneAt(x, y) {
+  if (inRect($('kSta'), x, y)) return 'sta';
+  if (inRect($('kSel'), x, y)) return 'sel';
+  if (inRect($('ff'), x, y, 4)) return 'ff';
+  return x < innerWidth / 2 ? 'dpad' : 'ab';
+}
+function keysFor(t) {
+  if (t.zone === 'sta') return 128;
+  if (t.zone === 'sel') return 64;
+  if (t.zone === 'dpad') {
+    let cx, cy, dead;
+    if (S.inv) {
+      // floating stick: origin is where the thumb landed; it follows if you drag far
+      let dx = t.x - t.ox, dy = t.y - t.oy; const d = Math.hypot(dx, dy), max = 64 * S.size / 100;
+      if (d > max) { t.ox = t.x - dx / d * max; t.oy = t.y - dy / d * max; placeGhost(t.ox, t.oy); }
+      cx = t.ox; cy = t.oy; dead = 12;
+    } else { const c = center($('dpad')); cx = c[0]; cy = c[1]; dead = c[2] * 0.16; }
+    const dx = t.x - cx, dy = t.y - cy;
+    if (Math.hypot(dx, dy) < dead) return 0;
+    const a = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; // 0 = right, 90 = down
+    // narrow diagonals (±13°) so menus and walking don't slip sideways
+    for (const [deg, k] of [[45, 1 | 8], [135, 8 | 2], [225, 2 | 4], [315, 4 | 1]]) if (Math.abs(a - deg) < 13) return k;
+    return [1, 8, 2, 4][Math.round(a / 90) % 4];
+  }
+  if (t.zone === 'ab') {
+    const [ax, ay, r] = center($('kA')), [bx, by] = center($('kB'));
+    const da = Math.hypot(t.x - ax, t.y - ay), dbb = Math.hypot(t.x - bx, t.y - by);
+    const span = Math.hypot(ax - bx, ay - by);
+    if (Math.abs(da - dbb) < span * 0.22 && Math.min(da, dbb) < span * 0.75) return 16 | 32;
+    return da < dbb ? 16 : 32;
+  }
+  return 0;
+}
+function updateTouches() {
+  let k = 0; for (const t of touches.values()) k |= keysFor(t);
+  touchKeys = k; applyKeys();
+}
+function applyKeys() {
+  const k = touchKeys | kbKeys | padKeys;
+  if (gb) for (let i = 0; i < 8; i++) { const on = !!(k & (1 << i)); if (on !== !!(gb.keys & (1 << i))) gb.setKey(i, on); }
+  if (k !== shown) {
+    shown = k;
+    $('dR').classList.toggle('on', !!(k & 1)); $('dL').classList.toggle('on', !!(k & 2));
+    $('dU').classList.toggle('on', !!(k & 4)); $('dD').classList.toggle('on', !!(k & 8));
+    $('kA').classList.toggle('on', !!(k & 16)); $('kB').classList.toggle('on', !!(k & 32));
+    $('kSel').classList.toggle('on', !!(k & 64));
+    $('dpad').classList.toggle('act', !!(k & 15)); $('ab').classList.toggle('act', !!(k & 48)); $('kSta').classList.toggle('on', !!(k & 128));
+  }
+}
+function placeGhost(x, y) {
+  const el = $('dpad'), h = el.offsetWidth / 2;
+  el.style.left = (x - h) + 'px'; el.style.top = (y - h) + 'px'; el.style.bottom = 'auto';
+}
+function setFF(on) { ff = on; $('ff').classList.toggle('on', on); }
+const pad = $('pad');
+function onStart(e) {
+  if ($('sheet').classList.contains('open')) return;
+  startAudio();
+  if (paused && gb) setPause(false);
+  for (const t of e.changedTouches) {
+    const z = zoneAt(t.clientX, t.clientY);
+    if (z === 'ff') { if (S.ffToggle) setFF(!ff); else setFF(true); touches.set(t.identifier, { zone: 'ff', x: 0, y: 0 }); continue; }
+    touches.set(t.identifier, { zone: z, x: t.clientX, y: t.clientY, ox: t.clientX, oy: t.clientY });
+    if (z === 'dpad' && S.inv) placeGhost(t.clientX, t.clientY);
+  }
+  e.preventDefault(); const before = touchKeys; updateTouches(); if (touchKeys & ~before) buzz();
+}
+function onMove(e) {
+  for (const t of e.changedTouches) { const o = touches.get(t.identifier); if (o) { o.x = t.clientX; o.y = t.clientY; } }
+  e.preventDefault(); const before = touchKeys; updateTouches(); if (touchKeys & ~before) buzz();
+}
+function onEnd(e) {
+  for (const t of e.changedTouches) { const o = touches.get(t.identifier); if (o && o.zone === 'ff' && !S.ffToggle) setFF(false); touches.delete(t.identifier); }
+  updateTouches();
+  let anyD = false; for (const o of touches.values()) if (o.zone === 'dpad') anyD = true;
+  if (!anyD && S.inv) { const el = $('dpad'); el.style.left = el.style.top = el.style.bottom = ''; }
+}
+pad.addEventListener('touchstart', onStart, { passive: false });
+pad.addEventListener('touchmove', onMove, { passive: false });
+pad.addEventListener('touchend', onEnd); pad.addEventListener('touchcancel', onEnd);
+// mouse (desktop testing)
+let mouseDown = false;
+pad.addEventListener('mousedown', e => { mouseDown = true; onStart({ changedTouches: [{ identifier: 'm', clientX: e.clientX, clientY: e.clientY }], preventDefault() {} }); });
+addEventListener('mousemove', e => { if (mouseDown) onMove({ changedTouches: [{ identifier: 'm', clientX: e.clientX, clientY: e.clientY }], preventDefault() {} }); });
+addEventListener('mouseup', () => { if (mouseDown) { mouseDown = false; onEnd({ changedTouches: [{ identifier: 'm' }] }); } });
+const KEYMAP = { ArrowRight: 1, ArrowLeft: 2, ArrowUp: 4, ArrowDown: 8, KeyX: 16, KeyZ: 32, ShiftLeft: 64, ShiftRight: 64, Enter: 128 };
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { setFF(true); e.preventDefault(); return; }
+  const b = KEYMAP[e.code]; if (b) { kbKeys |= b; applyKeys(); e.preventDefault(); startAudio(); }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'Space') { setFF(false); return; }
+  const b = KEYMAP[e.code]; if (b) { kbKeys &= ~b; applyKeys(); }
+});
+function pollPads() {
+  if (!navigator.getGamepads) return;
+  let k = 0, f = false;
+  for (const p of navigator.getGamepads()) {
+    if (!p) continue;
+    const B = i => p.buttons[i] && p.buttons[i].pressed;
+    if (B(1) || B(3)) k |= 16; if (B(0) || B(2)) k |= 32;
+    if (B(8)) k |= 64; if (B(9)) k |= 128;
+    if (B(15) || p.axes[0] > 0.5) k |= 1; if (B(14) || p.axes[0] < -0.5) k |= 2;
+    if (B(12) || p.axes[1] < -0.5) k |= 4; if (B(13) || p.axes[1] > 0.5) k |= 8;
+    if (B(7) || B(5)) f = true;
+  }
+  if (k !== padKeys) { padKeys = k; applyKeys(); }
+  if (f !== padFF) { padFF = f; setFF(f); }
+}
+let padFF = false;
+
+// ---------- main loop ----------
+const FRAME = 1000 / 59.7275;
+let last = performance.now(), acc = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = now - last; last = now;
+  if (dt > 250) dt = FRAME;
+  pollPads();
+  if (!gb || !running || paused) return;
+  acc += dt;
+  let n = 0;
+  if (ff) {
+    gb.apu.enabled = false;
+    const target = Math.round(S.ffs * dt / FRAME);
+    const t0 = performance.now();
+    for (; n < target && performance.now() - t0 < 14; n++) gb.runFrame();
+    acc = 0;
+  } else {
+    gb.apu.enabled = !!actx;
+    while (acc >= FRAME && n < 4) { gb.runFrame(); acc -= FRAME; n++; }
+    if (n === 4) acc = 0;
+    const ap = gb.apu, have = ap.available();
+    if (have > ap.rate * 0.2) ap.rd = (ap.wr - Math.floor(ap.rate * 0.06) + ap.bufSize) % ap.bufSize;
+  }
+  if (n) draw();
+}
+
+// ---------- start ----------
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'claude.ai')
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+setPal(S.pal); applyControls(); renderSlots();
+requestAnimationFrame(loop);
+get('rom').then(r => { if (r && r.bytes) boot(r.bytes, r.name, true).then(() => { setPause(true); $('paused').textContent = 'Tap to play'; }); });
+}
+</script>
+</body>
+</html>
