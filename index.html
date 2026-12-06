@@ -4,90 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#121316">
 <meta name="apple-mobile-web-app-title" content="Pocket GB">
+<meta name="theme-color" content="#121316">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Pocket GB</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a modern handheld — quiet graphite shell, the game screen is the hero.
-IDEA: a phone-sized console where the whole lower half is the controller.
-PICTURE: the live screen inside a soft bezel; glassy D-pad and A/B under the thumbs.
-COLOUR and TYPE: graphite #121316, bezel #0a0b0d, coral accent #f2545b on A/B; Space Grotesk.
-LAYOUT: portrait = bar, screen, controller. Landscape = screen centred, controls at the sides.
+VOICE: a modern handheld — quiet graphite, the game screen is the hero.
+IDEA: a pocket console: a shelf of cartridges, then the whole phone becomes the controller.
+PICTURE: library tiles shaped like cartridges; in play, an edge-to-edge screen with invisible controls.
+COLOUR and TYPE: graphite #121316, coral #f2545b; GB carts sage, GBA carts indigo; SF Pro (system-ui).
+LAYOUT: tuned for iPhone Pro Max (440×956 pt): safe areas, Dynamic Island, home indicator.
 */
-:root{color-scheme:dark;--bg:#121316;--shell:#1a1c20;--bezel:#0a0b0d;--ink:#eceef2;--mute:#8b909a;--acc:#f2545b;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.14);--op:1;
-  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+:root{color-scheme:dark;--bg:#121316;--shell:#1a1c20;--bezel:#0a0b0d;--ink:#eceef2;--mute:#8b909a;--acc:#f2545b;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.14);--op:1;--gh:.18;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--ar:10/9;--arn:.9}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Space Grotesk",system-ui,sans-serif;overflow:hidden;
-  overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"SF Pro Text","Segoe UI",sans-serif;overflow:hidden;
+  overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body.gba{--ar:3/2;--arn:.6667}
 button{font:inherit;color:inherit;cursor:pointer}
+/* ---------- library ---------- */
+#lib{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:calc(var(--st) + 14px) calc(var(--sr) + 18px) calc(var(--sb) + 24px) calc(var(--sl) + 18px);display:none}
+body.lib #lib{display:block}body.lib #app{display:none!important}
+.lh{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.lh img{width:44px;height:44px;border-radius:11px}
+.lh h1{font-size:30px;line-height:1.05;margin:0;flex:1;letter-spacing:-.4px}
+.hero{position:relative;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;width:100%;text-align:left;border:0;border-radius:24px;padding:18px;
+  background:linear-gradient(160deg,#25282e,#1a1c20);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(0,0,0,.45);margin-bottom:22px}
+.hero .t{font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.3px}
+.hero .s{color:var(--mute);font-size:14px;margin-top:4px}
+.hero .go{margin-top:14px;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:23px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(242,84,91,.35)}
+.lsec{font-size:13px;color:var(--mute);margin:0 2px 10px;font-weight:600}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;border:0;border-radius:20px;padding:14px;background:var(--shell);text-align:left;display:flex;flex-direction:column;gap:10px;min-height:190px}
+.tile:active,.hero:active{transform:scale(.98)}
+.tile .t{font-weight:700;font-size:16px;line-height:1.2}
+.tile .s{color:var(--mute);font-size:12.5px}
+.more{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:18px;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1}
+.add{border:2px dashed #33363c;background:transparent;align-items:center;justify-content:center;color:var(--mute);text-align:center}
+.add b{font-size:34px;font-weight:400;color:var(--ink);line-height:1}
+/* cartridge drawing */
+.cart{position:relative;width:76px;aspect-ratio:5/6;border-radius:8px 8px 6px 6px;background:var(--cc,#9aa39a);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.35)}
+.cart::before{content:"";position:absolute;left:12%;right:12%;top:20%;bottom:22%;border-radius:4px;background:var(--cl,#e6e8e2);box-shadow:inset 0 0 0 3px rgba(0,0,0,.08)}
+.cart::after{content:attr(data-s);position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:rgba(0,0,0,.45)}
+.cart i{position:absolute;left:18%;right:18%;top:30%;font-style:normal;font-size:9px;font-weight:800;line-height:1.15;color:#2a2d33;text-align:center;overflow:hidden;max-height:44%}
+.cart.gba{aspect-ratio:7/5;width:96px;border-radius:7px;--cc:#4b4f8f;--cl:#dfe1f4}
+.tile .cart{width:64px}.tile .cart.gba{width:84px}
+.hero .cart{width:96px}
+.lnote{color:var(--mute);font-size:13px;margin:22px 2px 0;line-height:1.5}
+.empty-lib{text-align:center;padding:40px 10px;color:var(--mute)}
+.empty-lib .big{margin-top:16px}
+/* ---------- game view ---------- */
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr;padding:calc(var(--st) + 6px) calc(var(--sr) + 12px) calc(var(--sb) + 8px) calc(var(--sl) + 12px)}
 .bar{display:flex;align-items:center;gap:8px;height:44px;position:relative;z-index:5}
-.bar h1{font-size:16px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
-.bar h1 small{color:var(--mute);font-weight:500;margin-left:6px}
+.bar h1{font-size:16px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{height:40px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:var(--glass);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
 .ib:active,.ib.on{background:var(--glass2)}
 .ib.on{color:var(--acc)}
 .ib svg{width:20px;height:20px}
-.scr{position:relative;margin:6px auto 0;width:100%;max-width:min(100%,calc((100vh - 360px) * 10 / 9));aspect-ratio:10/9;background:var(--bezel);border-radius:14px;padding:10px;
+.scr{position:relative;margin:6px auto 0;width:100%;max-width:min(100%,calc((100vh - 360px) / var(--arn)));aspect-ratio:var(--ar);background:var(--bezel);border-radius:14px;padding:10px;
   box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(0,0,0,.5)}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#000}
-.empty{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;border-radius:4px;
-  background:radial-gradient(120% 90% at 50% 0%,#2a2d33,#14161a)}
-.empty p{margin:0;color:var(--mute);font-size:14px;max-width:30ch}
+#cvA{display:none}body.gba #cvA{display:block}body.gba #cv{display:none}
+.paused{position:absolute;inset:10px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:4px;font-weight:700;font-size:17px}
+.loading{position:absolute;inset:10px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#0d0e10;border-radius:4px;color:var(--mute);font-size:14px;text-align:center;padding:12px}
+.loading.on{display:flex}
 .big{height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(242,84,91,.35)}
-.paused{position:absolute;inset:10px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:4px;font-weight:700;letter-spacing:.5px}
 #pad{position:relative;touch-action:none;opacity:var(--op)}
-/* d-pad */
 .dpad{position:absolute;width:var(--ds,156px);height:var(--ds,156px);left:4%;top:50%;transform:translateY(-58%)}
 .dpad .ring{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.04),rgba(255,255,255,0) 70%)}
 .dpad svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
-.dpad .arm{fill:#2a2d33;transition:fill .05s}
-.dpad .arm.on{fill:#454a53}
+.dpad .arm{fill:#2a2d33}.dpad .arm.on{fill:#454a53}
 .dpad .tri{fill:#6d7380}
-.dpad .arm.on+.tri,.dpad .tri.on{fill:var(--ink)}
-/* A/B */
 .ab{position:absolute;right:4%;top:50%;width:calc(var(--bs,76px) * 2.25);height:calc(var(--bs,76px) * 1.9);transform:translateY(-58%)}
 .btn{position:absolute;width:var(--bs,76px);height:var(--bs,76px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;
   background:linear-gradient(180deg,#f5666c,#d9434a);color:#fff;box-shadow:0 7px 0 #8f262b,0 12px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25);transition:transform .05s,box-shadow .05s}
-.btn.on{transform:translateY(5px);box-shadow:0 2px 0 #8f262b,0 4px 8px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.2)}
+.btn.on{transform:translateY(5px);box-shadow:0 2px 0 #8f262b,0 4px 8px rgba(0,0,0,.4)}
 .btn.a{right:0;top:0}.btn.b{left:0;bottom:0}
 .pills{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:flex;gap:22px}
 .pill{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);font-size:11px;letter-spacing:.6px}
-.pill i{display:block;width:58px;height:20px;border-radius:10px;background:#2a2d33;box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05)}
+.pill i{display:block;width:58px;height:20px;border-radius:10px;background:#2a2d33;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .pill.on i{background:#4a4f58}
+.sh{position:absolute;top:2%;display:none;width:112px;height:42px;border-radius:21px;background:#2a2d33;color:var(--mute);font-weight:700;align-items:center;justify-content:center;font-size:15px}
+.sh.on{background:#4a4f58;color:var(--ink)}
+body.gba .sh{display:flex}
+#kL{left:4%}#kR{right:4%}
 .ff{position:absolute;left:50%;top:10%;transform:translateX(-50%);height:36px;padding:0 14px;border-radius:18px;background:var(--glass);display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .ff.on{color:var(--acc);background:var(--glass2)}
-/* landscape */
 @media (orientation:landscape) and (max-height:600px){
-  #app{grid-template-rows:auto 1fr;grid-template-columns:1fr}
+  #app{grid-template-rows:auto 1fr}
   .bar{position:absolute;top:calc(var(--st) + 4px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);height:40px;pointer-events:none}
-  .bar>*{pointer-events:auto}.bar h1{opacity:.7}
+  .bar>*{pointer-events:auto}
   .scr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;height:calc(100vh - 20px - var(--sb));width:auto;max-width:none;padding:6px;border-radius:10px}
-  .empty,.paused{inset:6px}
+  .paused,.loading{inset:6px}
   #pad{position:absolute;inset:0}
   .dpad{left:calc(var(--sl) + 3%);top:58%}
   .ab{right:calc(var(--sr) + 3%);top:58%}
   .pills{bottom:calc(var(--sb) + 10px);left:auto;right:calc(var(--sr) + 3%);transform:none;gap:14px}
-  .pills.l{left:calc(var(--sl) + 3%);right:auto}
   .ff{top:auto;bottom:calc(var(--sb) + 10px);left:calc(var(--sl) + 3%);transform:none}
+  .sh{top:calc(var(--st) + 54px)}
 }
-/* ---------- invisible controls mode ---------- */
+/* ---------- invisible controls ---------- */
 body.inv #app{padding:0;display:block}
 body.inv .bar{position:fixed;top:calc(var(--st) + 4px);left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);height:40px;z-index:6;pointer-events:none;justify-content:flex-end}
 body.inv .bar h1{display:none}
 body.inv .bar .ib{pointer-events:auto;background:rgba(255,255,255,.07);opacity:.6;height:34px;min-width:40px;font-size:13px}
-body.inv .scr{position:fixed;left:0;right:0;top:calc(var(--st) + 46px);width:100vw;max-width:none;height:auto;aspect-ratio:10/9;margin:0;padding:0;border-radius:0;box-shadow:none;background:#000;transform:none}
+body.inv .scr{position:fixed;left:0;right:0;top:calc(var(--st) + 46px);width:100vw;max-width:none;height:auto;aspect-ratio:var(--ar);margin:0;padding:0;border-radius:0;box-shadow:none;background:#000;transform:none}
 body.inv canvas{border-radius:0}
-body.inv .empty,body.inv .paused{inset:0;border-radius:0}
+body.inv .paused,body.inv .loading{inset:0;border-radius:0}
 body.inv #pad{position:fixed;inset:0;z-index:4;opacity:1}
-body:not(.loaded) #pad{pointer-events:none}
 body.inv .dpad{position:fixed;left:calc(var(--sl) + 22px);top:auto;bottom:calc(var(--sb) + 130px);transform:none;opacity:var(--gh);transition:opacity .3s}
 body.inv .dpad.act{opacity:calc(var(--gh) + .3);transition:none}
 body.inv .dpad .arm{fill:rgba(255,255,255,.35)}body.inv .dpad .arm.on{fill:rgba(255,255,255,.8)}
@@ -100,6 +130,9 @@ body.inv .btn.on{background:rgba(255,255,255,.75);color:#111;transform:scale(.93
 body.inv .pills{position:fixed;left:50%;right:auto;bottom:calc(var(--sb) + 12px);transform:translateX(-50%);opacity:.55;gap:26px}
 body.inv .ff{position:fixed;top:calc(var(--st) + 7px);left:calc(var(--sl) + 10px);bottom:auto;transform:none;z-index:6;opacity:.6;height:34px}
 body.inv .ff.on{opacity:1}
+body.inv .sh{position:fixed;top:calc(var(--st) + 46px + 100vw * var(--arn) + 12px);background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);opacity:max(var(--gh),.5);width:120px;height:44px}
+body.inv .sh.on{background:rgba(255,255,255,.6);color:#111;opacity:1}
+body.inv #kL{left:calc(var(--sl) + 12px)}body.inv #kR{right:calc(var(--sr) + 12px)}
 @media (orientation:landscape){
   body.inv .scr{top:0;bottom:0;left:50%;right:auto;height:100vh;width:auto;transform:translateX(-50%)}
   body.inv.stretch .scr{left:var(--sl);right:var(--sr);width:auto;aspect-ratio:auto;transform:none}
@@ -107,14 +140,16 @@ body.inv .ff.on{opacity:1}
   body.inv .ab{bottom:calc(var(--sb) + 76px);right:calc(var(--sr) + 28px)}
   body.inv .pills{bottom:calc(var(--sb) + 10px);left:auto;right:calc(var(--sr) + 24px);transform:none;gap:16px}
   body.inv .pill i{width:50px}
+  body.inv .sh{top:calc(var(--st) + 52px);width:100px}
+  body.inv #kL{left:calc(var(--sl) + 16px)}body.inv #kR{right:calc(var(--sr) + 16px)}
 }
 #hapl{position:fixed;left:-100px;top:0;opacity:0;pointer-events:none}
-/* sheet */
+/* ---------- sheets ---------- */
 .sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.55);touch-action:pan-y}
 .sheet.open{display:flex;align-items:flex-end;justify-content:center}
-.card{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--shell);border-radius:22px 22px 0 0;padding:18px 18px calc(var(--sb) + 18px);touch-action:pan-y;-webkit-overflow-scrolling:touch}
-.card h2{font-size:20px;margin:0 0 4px}
-.card h3{font-size:13px;color:var(--mute);font-weight:500;margin:18px 0 8px}
+.card{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--shell);border-radius:24px 24px 0 0;padding:18px 18px calc(var(--sb) + 18px);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.card h2{font-size:21px;margin:0 0 4px}
+.card h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .slot{background:var(--glass);border:0;border-radius:14px;padding:10px 8px;min-height:64px;text-align:center;font-size:14px}
 .slot small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
@@ -126,31 +161,41 @@ body.inv .ff.on{opacity:1}
 .pal.on{border-color:var(--acc)}
 .pal span{display:block}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
-label.rng{display:grid;grid-template-columns:7em 1fr;align-items:center;gap:10px;font-size:14px}
-.note{color:var(--mute);font-size:12.5px;margin:14px 0 0}
-#toast{position:fixed;left:50%;top:calc(var(--st) + 56px);transform:translateX(-50%);background:#2a2d33;padding:9px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+label.rng{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:10px;font-size:15px}
+.note{color:var(--mute);font-size:13px;margin:14px 0 0;line-height:1.45}
+body.gba .gbonly{display:none}
+.danger{color:#ff8a8f}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 56px);transform:translateX(-50%);background:#2a2d33;padding:10px 16px;border-radius:14px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body class="lib inv">
+
+<!-- ================= LIBRARY ================= -->
+<main id="lib">
+  <div class="lh"><img src="icon-180.png" alt=""><h1>Pocket GB</h1><button class="ib" id="lAdd">Add game</button></div>
+  <div id="libBody"></div>
+  <p class="lnote">Games and saves stay on this iPhone. Add a game once from the Files app (OneDrive, iCloud Drive, or On My iPhone). Plays Game Boy (.gb) and Game Boy Advance (.gba) games.</p>
+</main>
+
+<!-- ================= GAME ================= -->
 <div id="app">
   <div class="bar">
-    <h1 id="ttl">Pocket GB<small>Game Boy emulator</small></h1>
+    <h1 id="ttl">Pocket GB</h1>
     <button class="ib" id="bQS" aria-label="Quick save">Save</button>
     <button class="ib" id="bQL" aria-label="Quick load">Load</button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="scr" id="scr">
     <canvas id="cv" width="160" height="144"></canvas>
-    <div class="empty" id="empty">
-      <button class="big" id="bOpen">Load a game</button>
-      <p>Pick a <b>.gb</b> file from the Files app. It stays on this device, and next time it opens right where you left off.</p>
-    </div>
-    <div class="paused" id="paused">Paused</div>
+    <canvas id="cvA" width="240" height="160"></canvas>
+    <div class="paused" id="paused">Tap to play</div>
+    <div class="loading" id="loading">Starting…</div>
   </div>
   <div id="pad">
     <div class="ff" id="ff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span id="ffl">Fast</span></div>
+    <div class="sh" id="kL">L</div><div class="sh" id="kR">R</div>
     <div class="dpad" id="dpad"><div class="ring"></div>
       <svg viewBox="0 0 100 100">
         <path class="arm" id="dU" d="M36 4h28a4 4 0 0 1 4 4v28L50 50 32 36V8a4 4 0 0 1 4-4z"/><path class="tri" d="M50 12l7 10H43z"/>
@@ -165,23 +210,23 @@ label.rng{display:grid;grid-template-columns:7em 1fr;align-items:center;gap:10px
   </div>
 </div>
 
+<!-- ================= MENU ================= -->
 <div class="sheet" id="sheet">
-  <div class="card" id="card">
+  <div class="card">
     <h2 id="mTitle">Menu</h2>
     <h3>Save states</h3>
     <div class="grid" id="slots"></div>
-    <div class="row" style="margin-top:8px"><button class="ib" id="mModeSave">Saving to slot</button><button class="ib" id="mModeLoad">Loading from slot</button></div>
+    <div class="row" style="margin-top:8px"><button class="ib" id="mModeSave">Save to slot</button><button class="ib" id="mModeLoad">Load from slot</button></div>
     <h3>Game</h3>
     <div class="row">
-      <button class="ib" id="mOpen">Load another game</button>
+      <button class="ib" id="mLib">Game library</button>
       <button class="ib" id="mReset">Restart</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button class="ib" id="mExport">Back up save file</button>
       <button class="ib" id="mImport">Restore a save</button>
     </div>
-    <h3>Screen colours</h3>
-    <div class="sw" id="pals"></div>
+    <div class="gbonly"><h3>Screen colours</h3><div class="sw" id="pals"></div></div>
     <h3>Controls</h3>
     <div class="row" style="margin-bottom:8px">
       <button class="ib" id="mInv">Invisible controls</button>
@@ -194,19 +239,33 @@ label.rng{display:grid;grid-template-columns:7em 1fr;align-items:center;gap:10px
     <label class="rng">Button size<input type="range" id="rSize" min="80" max="130"></label>
     <label class="rng">Opacity<input type="range" id="rOp" min="30" max="100"></label>
     <div class="row" style="margin-top:8px"><button class="ib" id="mFFmode">Fast button: toggle</button></div>
-    <p class="note">Your in-game save is kept on this device automatically, and the game also snapshots itself when you leave the app. Use “Back up save file” now and then. If Safari clears website data, local saves are gone. Keyboard: arrows, Z = B, X = A, Enter = Start, Shift = Select, Space = fast. Game controllers work too.</p>
+    <p class="note">Invisible controls: left half of the screen is the D-pad (put your thumb anywhere), right half is A (upper) and B (lower), the gap between them presses both. L and R sit just under the game screen on GBA games. Your save is kept on this iPhone automatically. Back it up to Files now and then.</p>
     <div class="row" style="margin-top:14px"><button class="big" id="mClose" style="flex:1">Resume</button></div>
   </div>
 </div>
+
+<!-- game options (library) -->
+<div class="sheet" id="gsheet">
+  <div class="card">
+    <h2 id="gTitle">Game</h2>
+    <div class="row" style="margin-top:14px;flex-direction:column">
+      <button class="ib" id="gPlay" style="height:50px">Play</button>
+      <button class="ib danger" id="gDel" style="height:50px">Remove from this iPhone</button>
+      <button class="ib" id="gClose" style="height:50px">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <label id="hapl" aria-hidden="true"><input type="checkbox" switch id="hap" tabindex="-1"></label>
-<input type="file" id="fRom" accept=".gb,.gbc,.bin,application/octet-stream" hidden>
+<input type="file" id="fRom" accept=".gb,.gbc,.gba,.bin,.zip,application/octet-stream" hidden>
 <input type="file" id="fSav" accept=".sav,.srm,.json,application/json,application/octet-stream" hidden>
 
 <script src="gb.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
+const BODY = document.body;
 const cv = $('cv'), ctx = cv.getContext('2d'), img = ctx.createImageData(160, 144), px32 = new Uint32Array(img.data.buffer);
 const PALS = [
   ['Classic', ['#e0f8d0','#88c070','#346856','#081820']],
@@ -216,11 +275,15 @@ const PALS = [
   ['Ice', ['#eef8ff','#8ec4e8','#3c6a9a','#101a30']],
   ['Night', ['#d8e0e8','#7c8a9c','#3c4656','#0c0f14']],
 ];
-let gb = null, romName = '', running = false, paused = false, ff = false, ffHold = false;
+const GBA_BTN = ['Right','Left','Up','Down','A','B','Select','Start','L','R'];
+let sys = null;          // 'gb' | 'gba' while a game is open
+let cur = null;          // library entry being played
+let gb = null, mg = null, running = false, paused = false, ff = false;
 const S = Object.assign({ pal: 0, vol: 60, ffs: 3, size: 100, op: 100, ffToggle: true, slot: 0, inv: true, gh: 18, hap: true, stretch: false }, load('pgb-settings') || {});
 function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function saveSettings() { try { localStorage.setItem('pgb-settings', JSON.stringify(S)); } catch (e) {} }
-let palette = new Uint32Array(4);
+let tt; function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), ms || 1800); }
+const palette = new Uint32Array(4);
 function setPal(i) {
   S.pal = i; const p = PALS[i][1];
   for (let k = 0; k < 4; k++) { const h = parseInt(p[k].slice(1), 16); palette[k] = 0xFF000000 | ((h & 0xFF) << 16) | (h & 0xFF00) | (h >> 16); }
@@ -228,12 +291,11 @@ function setPal(i) {
   if (gb) draw(); saveSettings();
 }
 function draw() { const fb = gb.fb; for (let i = 0; i < 23040; i++) px32[i] = palette[fb[i]]; ctx.putImageData(img, 0, 0); }
-let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1600); }
 
 // ---------- storage (IndexedDB) ----------
 let dbp = null;
 function db() {
-  if (!dbp) dbp = new Promise((res) => {
+  if (!dbp) dbp = new Promise(res => {
     try { const r = indexedDB.open('pocketgb', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
       r.onsuccess = () => res(r.result); r.onerror = () => res(null);
@@ -243,18 +305,158 @@ function db() {
 }
 async function put(k, v) { const d = await db(); if (!d) return false; return new Promise(r => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => r(true); t.onerror = () => r(false); } catch (e) { r(false); } }); }
 async function get(k) { const d = await db(); if (!d) return null; return new Promise(r => { try { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result ?? null); q.onerror = () => r(null); } catch (e) { r(null); } }); }
+async function del(k) { const d = await db(); if (!d) return; return new Promise(r => { try { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => r(); t.onerror = () => r(); } catch (e) { r(); } }); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-// ---------- audio ----------
+// ---------- library ----------
+let library = [];
+async function loadLibrary() {
+  library = (await get('library')) || [];
+  // migrate the single game stored by the first version
+  const old = await get('rom');
+  if (old && old.bytes && !library.length) {
+    const g = new GB(old.bytes);
+    const e = { id: 'gb:' + g.title + ':' + old.bytes.length, sys: 'gb', file: old.name, title: niceName(old.name, g.title), code: g.title, added: Date.now(), played: Date.now() };
+    await put('rom:' + e.id, old.bytes); library.push(e); await put('library', library); await del('rom');
+  }
+}
+function niceName(file, fallback) {
+  let n = (file || '').replace(/\.[^.]+$/, '').replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/_/g, ' ').trim();
+  if (!n) n = (fallback || 'Game').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  return n;
+}
+function ago(t) {
+  if (!t) return 'Not played yet';
+  const s = (Date.now() - t) / 1000;
+  if (s < 90) return 'Played just now';
+  if (s < 3600) return 'Played ' + Math.round(s / 60) + ' min ago';
+  if (s < 86400) return 'Played ' + Math.round(s / 3600) + ' h ago';
+  return 'Played ' + new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+function cartEl(e) {
+  const c = document.createElement('div'); c.className = 'cart' + (e.sys === 'gba' ? ' gba' : '');
+  c.dataset.s = e.sys === 'gba' ? 'GBA' : 'GB';
+  const i = document.createElement('i'); i.textContent = e.code || e.title; c.append(i); return c;
+}
+function renderLibrary() {
+  const box = $('libBody'); box.innerHTML = '';
+  if (!library.length) {
+    const d = document.createElement('div'); d.className = 'empty-lib';
+    d.innerHTML = '<div style="font-size:19px;color:var(--ink);font-weight:700">No games yet</div><div>Add a .gb or .gba file from the Files app.</div>';
+    const b = document.createElement('button'); b.className = 'big'; b.textContent = 'Add a game'; b.onclick = addGame; d.append(b);
+    box.append(d); return;
+  }
+  const list = library.slice().sort((a, b) => (b.played || 0) - (a.played || 0));
+  const top = list[0];
+  const hero = document.createElement('button'); hero.className = 'hero';
+  hero.append(cartEl(top));
+  const info = document.createElement('div');
+  const t = document.createElement('div'); t.className = 't'; t.textContent = top.title;
+  const s = document.createElement('div'); s.className = 's'; s.textContent = (top.sys === 'gba' ? 'Game Boy Advance · ' : 'Game Boy · ') + ago(top.played);
+  const go = document.createElement('div'); go.className = 'go'; go.textContent = top.played ? '▶  Continue' : '▶  Play';
+  info.append(t, s, go); hero.append(info);
+  hero.onclick = () => play(top);
+  box.append(hero);
+  const h = document.createElement('div'); h.className = 'lsec'; h.textContent = 'All games'; box.append(h);
+  const shelf = document.createElement('div'); shelf.className = 'shelf';
+  for (const e of list) {
+    const b = document.createElement('div'); b.className = 'tile'; b.setAttribute('role', 'button');
+    b.append(cartEl(e));
+    const tt = document.createElement('div'); tt.className = 't'; tt.textContent = e.title;
+    const ss = document.createElement('div'); ss.className = 's'; ss.textContent = (e.sys === 'gba' ? 'GBA · ' : 'GB · ') + ago(e.played);
+    const m = document.createElement('button'); m.className = 'more'; m.textContent = '•••'; m.setAttribute('aria-label', 'Options');
+    m.onclick = ev => { ev.stopPropagation(); gameOptions(e); };
+    b.append(tt, ss, m); b.onclick = () => play(e);
+    shelf.append(b);
+  }
+  const add = document.createElement('button'); add.className = 'tile add'; add.innerHTML = '<b>+</b>Add a game'; add.onclick = addGame;
+  shelf.append(add); box.append(shelf);
+}
+let optFor = null;
+function gameOptions(e) { optFor = e; $('gTitle').textContent = e.title; $('gDel').textContent = 'Remove from this iPhone'; $('gsheet').classList.add('open'); }
+$('gClose').onclick = () => $('gsheet').classList.remove('open');
+$('gsheet').onclick = e => { if (e.target === $('gsheet')) $('gsheet').classList.remove('open'); };
+$('gPlay').onclick = () => { $('gsheet').classList.remove('open'); if (optFor) play(optFor); };
+$('gDel').onclick = async () => {
+  const b = $('gDel');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again: also deletes its saves'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Remove from this iPhone'; }, 3000); return; }
+  b.dataset.sure = '';
+  const e = optFor; $('gsheet').classList.remove('open');
+  library = library.filter(x => x.id !== e.id); await put('library', library);
+  if (e.sys === 'gb') { await del('rom:' + e.id); await del('sav:' + e.code); await del('state:' + e.code + ':auto'); }
+  else if (mgReady()) { try { mg.FS.unlink(e.path); mg.FSSync(); } catch (err) {} }
+  renderLibrary(); toast('Removed ' + e.title);
+};
+$('lAdd').onclick = addGame;
+function addGame() { unlockAudio(); $('fRom').click(); }
+$('fRom').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const isGBA = /\.gba$/i.test(f.name) || (bytes.length > 0xC0 && bytes[0xB2] === 0x96);
+  if (bytes.length < 0x8000) { toast('That file is too small to be a game'); return; }
+  let e;
+  if (isGBA) {
+    let code = ''; for (let i = 0xA0; i < 0xAC && bytes[i]; i++) code += String.fromCharCode(bytes[i]);
+    code = code.trim();
+    e = { id: 'gba:' + code + ':' + bytes.length, sys: 'gba', file: f.name, title: niceName(f.name, code), code, added: Date.now(), played: 0 };
+    toast('Adding ' + e.title + '…', 8000);
+    const m = await getMgba(); if (!m) return;
+    const name = f.name.replace(/[^\w .()-]/g, '_');
+    e.path = m.filePaths().gamePath + '/' + name;
+    try { m.FS.writeFile(e.path, bytes); await m.FSSync(); } catch (err) { toast('Could not store the game on this iPhone'); return; }
+  } else {
+    const g = new GB(bytes);
+    e = { id: 'gb:' + g.title + ':' + bytes.length, sys: 'gb', file: f.name, title: niceName(f.name, g.title), code: g.title, added: Date.now(), played: 0 };
+    if (!(await put('rom:' + e.id, bytes))) { toast('Could not store the game on this iPhone'); return; }
+  }
+  library = library.filter(x => x.id !== e.id); library.push(e); await put('library', library);
+  renderLibrary(); toast('Added ' + e.title);
+  play(e);
+};
+
+// ---------- GBA engine (mGBA) ----------
+let mgPromise = null;
+function mgReady() { return !!mg; }
+function getMgba() {
+  if (mg) return Promise.resolve(mg);
+  if (!window.crossOriginIsolated) {
+    toast('GBA needs one restart of the app to finish setting up. Close Pocket GB and open it again.', 5000);
+    return Promise.resolve(null);
+  }
+  if (!mgPromise) mgPromise = (async () => {
+    try {
+      const mod = await import('./mgba/mgba.wrapper.js');
+      const m = await mod.default({ canvas: $('cvA') });
+      await m.FSInit();
+      try { m.setCoreSettings({ autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, autoSaveStateTimerIntervalSeconds: 20, allowOpposingDirections: false, audioBufferSize: 1024 }); } catch (e) {}
+      try { m.toggleInput(false); } catch (e) {}
+      mg = m; return m;
+    } catch (err) {
+      console.error(err); mgPromise = null; toast('The GBA engine could not start on this device'); return null;
+    }
+  })();
+  return mgPromise;
+}
+async function mgPersist() {
+  if (!mg || sys !== 'gba') return;
+  try { mg.forceAutoSaveState(); } catch (e) {}
+  try { await mg.FSSync(); } catch (e) {}
+}
+setInterval(() => { if (mg && sys === 'gba' && running) mg.FSSync().catch(() => {}); }, 15000);
+
+// ---------- audio (GB) ----------
 let actx = null, node = null;
-function startAudio() {
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (mg && mg.SDL2 && mg.SDL2.audioContext && mg.SDL2.audioContext.state !== 'running') mg.SDL2.audioContext.resume().catch(() => {});
+  if (sys !== 'gb') return;
   if (actx) { if (actx.state !== 'running') actx.resume().catch(() => {}); return; }
   try {
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     actx = new (window.AudioContext || window.webkitAudioContext)();
     node = actx.createScriptProcessor(1024, 0, 2);
     node.onaudioprocess = e => {
       const L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1);
-      const ap = gb && gb.apu;
+      const ap = gb && sys === 'gb' && gb.apu;
       if (!ap || paused || !running) { L.fill(0); R.fill(0); return; }
       for (let i = 0; i < L.length; i++) {
         if (ap.rd !== ap.wr) { L[i] = ap.bufL[ap.rd]; R[i] = ap.bufR[ap.rd]; ap.rd = (ap.rd + 1) % ap.bufSize; }
@@ -266,39 +468,61 @@ function startAudio() {
   } catch (e) { actx = null; }
 }
 
-// ---------- game lifecycle ----------
-async function boot(bytes, name, resume) {
-  gb = new GB(bytes); romName = name;
-  gb.apu.volume = S.vol / 100;
-  if (actx) gb.apu.setRate(actx.sampleRate);
-  const sav = await get('sav:' + gb.title);
-  if (sav && sav.length === gb.ram.length) gb.ram.set(sav);
-  if (resume) { const st = await get('state:' + gb.title + ':auto'); if (st) try { gb.loadState(st); } catch (e) { gb.reset(); } }
-  gb.ramDirty = false;
-  $('empty').style.display = 'none'; document.body.classList.add('loaded');
-  $('ttl').innerHTML = ''; $('ttl').append(document.createTextNode(gb.title));
-  running = true; paused = false; $('paused').style.display = 'none';
+// ---------- play / stop ----------
+async function play(e) {
+  await stopGame();
+  cur = e; sys = e.sys;
+  BODY.classList.remove('lib'); BODY.classList.toggle('gba', sys === 'gba');
+  $('ttl').textContent = e.title;
+  $('loading').classList.add('on'); $('loading').textContent = 'Starting ' + e.title + '…';
+  setPause(false); setFF(false);
+  if (sys === 'gb') {
+    const bytes = await get('rom:' + e.id);
+    if (!bytes) { toast('That game is missing. Add it again.'); return showLibrary(); }
+    unlockAudio();
+    gb = new GB(bytes);
+    gb.apu.volume = S.vol / 100;
+    if (actx) gb.apu.setRate(actx.sampleRate);
+    const sav = await get('sav:' + gb.title);
+    if (sav && sav.length === gb.ram.length) gb.ram.set(sav);
+    const st = await get('state:' + gb.title + ':auto');
+    if (st) try { gb.loadState(st); } catch (err) { gb.reset(); }
+    gb.ramDirty = false;
+  } else {
+    const m = await getMgba();
+    if (!m) { $('loading').textContent = 'Close the app and open it again to finish setting up GBA.'; return; }
+    let ok = false;
+    try { m.FS.stat(e.path); ok = m.loadGame(e.path); } catch (err) { ok = false; }
+    if (!ok) { toast('That game is missing. Add it again.'); return showLibrary(); }
+    try { m.setVolume(S.vol / 100); m.setFastForwardMultiplier(1); } catch (err) {}
+    unlockAudio();
+  }
+  $('loading').classList.remove('on');
+  running = true;
+  e.played = Date.now(); put('library', library);
   renderSlots();
 }
-$('bOpen').onclick = () => { startAudio(); $('fRom').click(); };
-$('mOpen').onclick = () => { closeMenu(); $('fRom').click(); };
-$('fRom').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (gb) await persist();
-  const bytes = new Uint8Array(await f.arrayBuffer());
-  if (bytes.length < 0x8000) { toast('That file is too small to be a game'); return; }
-  await put('rom', { name: f.name, bytes });
-  await boot(bytes, f.name, true);
-  toast('Loaded ' + gb.title);
-};
-async function persist() {
-  if (!gb) return;
-  if (gb.battery && gb.ramDirty) { gb.ramDirty = false; await put('sav:' + gb.title, gb.ram.slice()); }
-  try { await put('state:' + gb.title + ':auto', gb.saveState()); } catch (e) {}
+async function stopGame() {
+  if (!sys) return;
+  running = false;
+  if (sys === 'gb') { await persist(); gb = null; }
+  else if (mg) { await mgPersist(); try { mg.quitGame(); } catch (e) {} }
+  sys = null;
 }
-setInterval(() => { if (gb && gb.battery && gb.ramDirty) { gb.ramDirty = false; put('sav:' + gb.title, gb.ram.slice()); } }, 2000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); setPause(true); } });
-window.addEventListener('pagehide', persist);
+async function showLibrary() {
+  closeMenu(true); await stopGame();
+  BODY.classList.add('lib'); BODY.classList.remove('gba');
+  renderLibrary();
+}
+async function persist() {
+  if (sys === 'gb' && gb) {
+    if (gb.battery && gb.ramDirty) { gb.ramDirty = false; await put('sav:' + gb.title, gb.ram.slice()); }
+    try { await put('state:' + gb.title + ':auto', gb.saveState()); } catch (e) {}
+  } else if (sys === 'gba') await mgPersist();
+}
+setInterval(() => { if (gb && sys === 'gb' && gb.battery && gb.ramDirty) { gb.ramDirty = false; put('sav:' + gb.title, gb.ram.slice()); } }, 2000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); if (sys) setPause(true); } });
+window.addEventListener('pagehide', () => { persist(); });
 
 // ---------- save states ----------
 let slotMode = 'save';
@@ -306,7 +530,7 @@ async function renderSlots() {
   const el = $('slots'); el.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     const b = document.createElement('button'); b.className = 'slot';
-    const meta = gb ? await get('meta:' + gb.title + ':' + i) : null;
+    const meta = cur ? await get('meta:' + cur.id + ':' + i) : null;
     b.append(document.createTextNode('Slot ' + (i + 1)));
     const s = document.createElement('small');
     s.textContent = meta ? new Date(meta).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Empty';
@@ -318,31 +542,38 @@ async function renderSlots() {
   $('mModeLoad').classList.toggle('on', slotMode === 'load');
 }
 async function saveSlot(i) {
-  if (!gb) return;
-  const ok = await put('state:' + gb.title + ':' + i, gb.saveState());
-  await put('meta:' + gb.title + ':' + i, Date.now());
+  if (!sys) return;
+  let ok = false;
+  if (sys === 'gb') ok = await put('state:' + gb.title + ':' + i, gb.saveState());
+  else { try { ok = mg.saveState(i + 1); await mg.FSSync(); } catch (e) { ok = false; } }
+  if (ok) await put('meta:' + cur.id + ':' + i, Date.now());
   S.slot = i; saveSettings();
-  toast(ok ? 'Saved to slot ' + (i + 1) : 'Could not save on this device'); renderSlots();
+  toast(ok ? 'Saved to slot ' + (i + 1) : 'Could not save'); renderSlots();
 }
 async function loadSlot(i) {
-  if (!gb) return;
-  const st = await get('state:' + gb.title + ':' + i);
-  if (!st) { toast('Slot ' + (i + 1) + ' is empty'); return; }
-  gb.loadState(st); S.slot = i; saveSettings(); draw(); toast('Loaded slot ' + (i + 1)); closeMenu();
+  if (!sys) return;
+  if (!(await get('meta:' + cur.id + ':' + i))) { toast('Slot ' + (i + 1) + ' is empty'); return; }
+  let ok = true;
+  if (sys === 'gb') { const st = await get('state:' + gb.title + ':' + i); if (st) { gb.loadState(st); draw(); } else ok = false; }
+  else { try { ok = mg.loadState(i + 1); } catch (e) { ok = false; } }
+  S.slot = i; saveSettings(); toast(ok ? 'Loaded slot ' + (i + 1) : 'Could not load that slot'); closeMenu();
 }
 $('mModeSave').onclick = () => { slotMode = 'save'; renderSlots(); };
 $('mModeLoad').onclick = () => { slotMode = 'load'; renderSlots(); };
 $('bQS').onclick = () => saveSlot(S.slot);
 $('bQL').onclick = () => loadSlot(S.slot);
 
-// ---------- save file import/export ----------
+// ---------- save file backup / restore ----------
 let downloads = null;
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
 $('mExport').onclick = async () => {
-  if (!gb || !gb.battery) { toast('This game has no save file'); return; }
-  let bin = ''; for (let i = 0; i < gb.ram.length; i++) bin += String.fromCharCode(gb.ram[i]);
-  const json = JSON.stringify({ pocketgb: 1, game: gb.title, saved: new Date().toString(), sav: btoa(bin) });
-  const name = gb.title.replace(/[^\w -]/g, '') + ' save.json';
+  let bytes = null;
+  if (sys === 'gb' && gb && gb.battery) bytes = gb.ram;
+  else if (sys === 'gba') { try { bytes = mg.getSave(); } catch (e) {} }
+  if (!bytes || !bytes.length) { toast('No save file yet. Save in the game first.'); return; }
+  let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const json = JSON.stringify({ pocketgb: 1, game: cur.title, system: sys, saved: new Date().toString(), sav: btoa(bin) });
+  const name = cur.title.replace(/[^\w -]/g, '') + ' save.json';
   const blob = new Blob([json], { type: 'application/json' });
   try {
     if (downloads) { await downloads.save({ filename: name, data: blob }); toast('Save file backed up'); return; }
@@ -353,36 +584,50 @@ $('mExport').onclick = async () => {
     toast('Save file downloaded');
   } catch (e) { toast('Backup was cancelled'); }
 };
-$('mImport').onclick = () => { if (!gb) { toast('Load a game first'); return; } $('fSav').click(); };
-$('fSav').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f || !gb) return;
+$('mImport').onclick = () => { if (!sys) return; $('fSav').click(); };
+$('fSav').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f || !sys) return;
   let b = new Uint8Array(await f.arrayBuffer());
-  if (b[0] === 0x7B) { try { const j = JSON.parse(new TextDecoder().decode(b)); const bin = atob(j.sav); b = Uint8Array.from(bin, ch => ch.charCodeAt(0)); } catch (err) { toast('That backup file is damaged'); return; } }
-  if (b.length < gb.ram.length) { toast('That save is the wrong size'); return; }
-  gb.ram.set(b.subarray(0, gb.ram.length)); await put('sav:' + gb.title, gb.ram.slice());
-  gb.reset(); toast('Save imported, game restarted'); closeMenu();
+  if (b[0] === 0x7B) { try { const j = JSON.parse(new TextDecoder().decode(b)); b = Uint8Array.from(atob(j.sav), ch => ch.charCodeAt(0)); } catch (err) { toast('That backup file is damaged'); return; } }
+  if (sys === 'gb') {
+    if (b.length < gb.ram.length) { toast('That save is the wrong size'); return; }
+    gb.ram.set(b.subarray(0, gb.ram.length)); await put('sav:' + gb.title, gb.ram.slice());
+    await del('state:' + gb.title + ':auto'); gb.reset();
+  } else {
+    try {
+      mg.FS.writeFile(mg.saveName, b);
+      if (mg.autoSaveStateName) { try { mg.FS.unlink(mg.autoSaveStateName); } catch (e) {} }
+      await mg.FSSync(); mg.quickReload();
+    } catch (e) { toast('Could not restore that save'); return; }
+  }
+  toast('Save restored, game restarted'); closeMenu();
 };
-$('mReset').onclick = () => { if (gb) { gb.reset(); toast('Restarted'); } closeMenu(); };
+$('mReset').onclick = () => {
+  if (sys === 'gb') gb.reset(); else if (sys === 'gba') { try { mg.quickReload(); } catch (e) {} }
+  toast('Restarted'); closeMenu();
+};
 
 // ---------- menu ----------
-function setPause(p) { paused = p; $('paused').style.display = p && gb ? 'flex' : 'none'; }
+function setPause(p) {
+  paused = p; $('paused').style.display = p && sys ? 'flex' : 'none';
+  if (sys === 'gba' && mg) { try { p ? mg.pauseGame() : mg.resumeGame(); } catch (e) {} }
+}
 function openMenu() { setPause(true); renderSlots(); $('sheet').classList.add('open'); }
-function closeMenu() { $('sheet').classList.remove('open'); setPause(false); startAudio(); }
-$('bMenu').onclick = openMenu; $('mClose').onclick = closeMenu;
+function closeMenu(quiet) { $('sheet').classList.remove('open'); if (!quiet) { setPause(false); unlockAudio(); } }
+$('bMenu').onclick = openMenu; $('mClose').onclick = () => closeMenu();
+$('mLib').onclick = showLibrary;
 $('sheet').onclick = e => { if (e.target === $('sheet')) closeMenu(); };
-$('paused').onclick = () => setPause(false);
 PALS.forEach((p, i) => { const b = document.createElement('button'); b.className = 'pal'; b.setAttribute('aria-label', p[0]);
   p[1].forEach(c => { const s = document.createElement('span'); s.style.background = c; b.append(s); }); b.onclick = () => setPal(i); $('pals').append(b); });
 function applyControls() {
-  document.documentElement.style.setProperty('--ds', (156 * S.size / 100) + 'px');
-  document.documentElement.style.setProperty('--bs', (76 * S.size / 100) + 'px');
-  document.documentElement.style.setProperty('--op', S.op / 100);
+  const R = document.documentElement.style;
+  R.setProperty('--ds', (156 * S.size / 100) + 'px'); R.setProperty('--bs', (76 * S.size / 100) + 'px');
+  R.setProperty('--op', S.op / 100); R.setProperty('--gh', S.gh / 100);
   $('mFFmode').textContent = 'Fast button: ' + (S.ffToggle ? 'tap to toggle' : 'hold');
   $('ffl').textContent = 'Fast ×' + S.ffs;
   if (gb) gb.apu.volume = S.vol / 100;
-  document.body.classList.toggle('inv', S.inv);
-  document.body.classList.toggle('stretch', S.stretch);
-  document.documentElement.style.setProperty('--gh', S.gh / 100);
+  if (mg) { try { mg.setVolume(S.vol / 100); } catch (e) {} }
+  BODY.classList.toggle('inv', S.inv); BODY.classList.toggle('stretch', S.stretch);
   $('mInv').textContent = S.inv ? 'Invisible controls' : 'Visible controls'; $('mInv').classList.toggle('on', S.inv);
   $('mHap').textContent = 'Haptics ' + (S.hap ? 'on' : 'off'); $('mHap').classList.toggle('on', S.hap);
   $('mStretch').textContent = 'Landscape: ' + (S.stretch ? 'stretch' : 'fit');
@@ -391,83 +636,79 @@ function applyControls() {
 $('mInv').onclick = () => { S.inv = !S.inv; applyControls(); saveSettings(); };
 $('mHap').onclick = () => { S.hap = !S.hap; applyControls(); saveSettings(); if (S.hap) buzz(); };
 $('mStretch').onclick = () => { S.stretch = !S.stretch; applyControls(); saveSettings(); };
-function buzz() {
-  if (!S.hap) return;
-  try { if (navigator.vibrate) navigator.vibrate(8); else $('hapl').click(); } catch (e) {}
-}
 [['rVol', 'vol'], ['rFF', 'ffs'], ['rSize', 'size'], ['rOp', 'op'], ['rGh', 'gh']].forEach(([id, k]) => {
   $(id).value = S[k]; $(id).oninput = e => { S[k] = +e.target.value; applyControls(); saveSettings(); };
 });
 $('mFFmode').onclick = () => { S.ffToggle = !S.ffToggle; applyControls(); saveSettings(); };
+function buzz() { if (!S.hap) return; try { if (navigator.vibrate) navigator.vibrate(8); else $('hapl').click(); } catch (e) {} }
 
 // ---------- input ----------
-// key bits: 0 right,1 left,2 up,3 down,4 A,5 B,6 select,7 start
+// bits: 0 right,1 left,2 up,3 down,4 A,5 B,6 select,7 start,8 L,9 R
 const touches = new Map();
-let kbKeys = 0, padKeys = 0, touchKeys = 0, shown = 0;
+let kbKeys = 0, padKeys = 0, touchKeys = 0, shown = -1, held = 0;
 function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; }
-function inRect(el, x, y, pad = 10) { const r = el.getBoundingClientRect(); return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+function inRect(el, x, y, pad) { const r = el.getBoundingClientRect(); if (!r.width) return false; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
 function zoneAt(x, y) {
-  if (inRect($('kSta'), x, y)) return 'sta';
-  if (inRect($('kSel'), x, y)) return 'sel';
-  if (inRect($('ff'), x, y, 4)) return 'ff';
+  if (inRect($('kSta'), x, y, 12)) return 'sta';
+  if (inRect($('kSel'), x, y, 12)) return 'sel';
+  if (inRect($('ff'), x, y, 6)) return 'ff';
+  if (sys === 'gba') { if (inRect($('kL'), x, y, 16)) return 'L'; if (inRect($('kR'), x, y, 16)) return 'R'; }
   return x < innerWidth / 2 ? 'dpad' : 'ab';
 }
+function placeGhost(x, y) { const el = $('dpad'), h = el.offsetWidth / 2; el.style.left = (x - h) + 'px'; el.style.top = (y - h) + 'px'; el.style.bottom = 'auto'; }
 function keysFor(t) {
-  if (t.zone === 'sta') return 128;
-  if (t.zone === 'sel') return 64;
+  switch (t.zone) { case 'sta': return 128; case 'sel': return 64; case 'L': return 256; case 'R': return 512; }
   if (t.zone === 'dpad') {
     let cx, cy, dead;
     if (S.inv) {
-      // floating stick: origin is where the thumb landed; it follows if you drag far
       let dx = t.x - t.ox, dy = t.y - t.oy; const d = Math.hypot(dx, dy), max = 64 * S.size / 100;
       if (d > max) { t.ox = t.x - dx / d * max; t.oy = t.y - dy / d * max; placeGhost(t.ox, t.oy); }
       cx = t.ox; cy = t.oy; dead = 12;
     } else { const c = center($('dpad')); cx = c[0]; cy = c[1]; dead = c[2] * 0.16; }
     const dx = t.x - cx, dy = t.y - cy;
     if (Math.hypot(dx, dy) < dead) return 0;
-    const a = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; // 0 = right, 90 = down
-    // narrow diagonals (±13°) so menus and walking don't slip sideways
+    const a = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
     for (const [deg, k] of [[45, 1 | 8], [135, 8 | 2], [225, 2 | 4], [315, 4 | 1]]) if (Math.abs(a - deg) < 13) return k;
     return [1, 8, 2, 4][Math.round(a / 90) % 4];
   }
   if (t.zone === 'ab') {
-    const [ax, ay, r] = center($('kA')), [bx, by] = center($('kB'));
-    const da = Math.hypot(t.x - ax, t.y - ay), dbb = Math.hypot(t.x - bx, t.y - by);
-    const span = Math.hypot(ax - bx, ay - by);
+    const [ax, ay] = center($('kA')), [bx, by] = center($('kB'));
+    const da = Math.hypot(t.x - ax, t.y - ay), dbb = Math.hypot(t.x - bx, t.y - by), span = Math.hypot(ax - bx, ay - by);
     if (Math.abs(da - dbb) < span * 0.22 && Math.min(da, dbb) < span * 0.75) return 16 | 32;
     return da < dbb ? 16 : 32;
   }
   return 0;
 }
-function updateTouches() {
-  let k = 0; for (const t of touches.values()) k |= keysFor(t);
-  touchKeys = k; applyKeys();
-}
+function updateTouches() { let k = 0; for (const t of touches.values()) k |= keysFor(t); touchKeys = k; applyKeys(); }
 function applyKeys() {
   const k = touchKeys | kbKeys | padKeys;
-  if (gb) for (let i = 0; i < 8; i++) { const on = !!(k & (1 << i)); if (on !== !!(gb.keys & (1 << i))) gb.setKey(i, on); }
+  if (k !== held && sys) {
+    for (let i = 0; i < 10; i++) {
+      const on = !!(k & (1 << i)); if (on === !!(held & (1 << i))) continue;
+      if (sys === 'gb') { if (i < 8 && gb) gb.setKey(i, on); }
+      else if (mg) { try { on ? mg.buttonPress(GBA_BTN[i]) : mg.buttonUnpress(GBA_BTN[i]); } catch (e) {} }
+    }
+    held = k;
+  }
   if (k !== shown) {
     shown = k;
-    $('dR').classList.toggle('on', !!(k & 1)); $('dL').classList.toggle('on', !!(k & 2));
-    $('dU').classList.toggle('on', !!(k & 4)); $('dD').classList.toggle('on', !!(k & 8));
-    $('kA').classList.toggle('on', !!(k & 16)); $('kB').classList.toggle('on', !!(k & 32));
-    $('kSel').classList.toggle('on', !!(k & 64));
-    $('dpad').classList.toggle('act', !!(k & 15)); $('ab').classList.toggle('act', !!(k & 48)); $('kSta').classList.toggle('on', !!(k & 128));
+    const T = (id, b) => $(id).classList.toggle('on', !!(k & b));
+    T('dR', 1); T('dL', 2); T('dU', 4); T('dD', 8); T('kA', 16); T('kB', 32); T('kSel', 64); T('kSta', 128); T('kL', 256); T('kR', 512);
+    $('dpad').classList.toggle('act', !!(k & 15)); $('ab').classList.toggle('act', !!(k & 48));
   }
 }
-function placeGhost(x, y) {
-  const el = $('dpad'), h = el.offsetWidth / 2;
-  el.style.left = (x - h) + 'px'; el.style.top = (y - h) + 'px'; el.style.bottom = 'auto';
+function setFF(on) {
+  ff = on; $('ff').classList.toggle('on', on);
+  if (sys === 'gba' && mg) { try { mg.setFastForwardMultiplier(on ? S.ffs : 1); } catch (e) {} }
 }
-function setFF(on) { ff = on; $('ff').classList.toggle('on', on); }
 const pad = $('pad');
 function onStart(e) {
   if ($('sheet').classList.contains('open')) return;
-  startAudio();
-  if (paused && gb) setPause(false);
+  unlockAudio();
+  if (paused && sys) setPause(false);
   for (const t of e.changedTouches) {
     const z = zoneAt(t.clientX, t.clientY);
-    if (z === 'ff') { if (S.ffToggle) setFF(!ff); else setFF(true); touches.set(t.identifier, { zone: 'ff', x: 0, y: 0 }); continue; }
+    if (z === 'ff') { setFF(S.ffToggle ? !ff : true); touches.set(t.identifier, { zone: 'ff', x: 0, y: 0 }); continue; }
     touches.set(t.identifier, { zone: z, x: t.clientX, y: t.clientY, ox: t.clientX, oy: t.clientY });
     if (z === 'dpad' && S.inv) placeGhost(t.clientX, t.clientY);
   }
@@ -486,20 +727,22 @@ function onEnd(e) {
 pad.addEventListener('touchstart', onStart, { passive: false });
 pad.addEventListener('touchmove', onMove, { passive: false });
 pad.addEventListener('touchend', onEnd); pad.addEventListener('touchcancel', onEnd);
-// mouse (desktop testing)
+$('scr').addEventListener('click', () => { if (paused && sys) { setPause(false); unlockAudio(); } });
 let mouseDown = false;
 pad.addEventListener('mousedown', e => { mouseDown = true; onStart({ changedTouches: [{ identifier: 'm', clientX: e.clientX, clientY: e.clientY }], preventDefault() {} }); });
 addEventListener('mousemove', e => { if (mouseDown) onMove({ changedTouches: [{ identifier: 'm', clientX: e.clientX, clientY: e.clientY }], preventDefault() {} }); });
 addEventListener('mouseup', () => { if (mouseDown) { mouseDown = false; onEnd({ changedTouches: [{ identifier: 'm' }] }); } });
-const KEYMAP = { ArrowRight: 1, ArrowLeft: 2, ArrowUp: 4, ArrowDown: 8, KeyX: 16, KeyZ: 32, ShiftLeft: 64, ShiftRight: 64, Enter: 128 };
+const KEYMAP = { ArrowRight: 1, ArrowLeft: 2, ArrowUp: 4, ArrowDown: 8, KeyX: 16, KeyZ: 32, ShiftLeft: 64, ShiftRight: 64, Enter: 128, KeyA: 256, KeyS: 512 };
 addEventListener('keydown', e => {
+  if (!sys) return;
   if (e.code === 'Space') { setFF(true); e.preventDefault(); return; }
-  const b = KEYMAP[e.code]; if (b) { kbKeys |= b; applyKeys(); e.preventDefault(); startAudio(); }
+  const b = KEYMAP[e.code]; if (b) { kbKeys |= b; applyKeys(); e.preventDefault(); unlockAudio(); }
 });
 addEventListener('keyup', e => {
   if (e.code === 'Space') { setFF(false); return; }
   const b = KEYMAP[e.code]; if (b) { kbKeys &= ~b; applyKeys(); }
 });
+let padFF = false;
 function pollPads() {
   if (!navigator.getGamepads) return;
   let k = 0, f = false;
@@ -507,17 +750,16 @@ function pollPads() {
     if (!p) continue;
     const B = i => p.buttons[i] && p.buttons[i].pressed;
     if (B(1) || B(3)) k |= 16; if (B(0) || B(2)) k |= 32;
-    if (B(8)) k |= 64; if (B(9)) k |= 128;
+    if (B(8)) k |= 64; if (B(9)) k |= 128; if (B(4)) k |= 256; if (B(5)) k |= 512;
     if (B(15) || p.axes[0] > 0.5) k |= 1; if (B(14) || p.axes[0] < -0.5) k |= 2;
     if (B(12) || p.axes[1] < -0.5) k |= 4; if (B(13) || p.axes[1] > 0.5) k |= 8;
-    if (B(7) || B(5)) f = true;
+    if (B(7)) f = true;
   }
   if (k !== padKeys) { padKeys = k; applyKeys(); }
   if (f !== padFF) { padFF = f; setFF(f); }
 }
-let padFF = false;
 
-// ---------- main loop ----------
+// ---------- GB main loop (ProMotion-safe: paced by time, not by refresh rate) ----------
 const FRAME = 1000 / 59.7275;
 let last = performance.now(), acc = 0;
 function loop(now) {
@@ -525,31 +767,37 @@ function loop(now) {
   let dt = now - last; last = now;
   if (dt > 250) dt = FRAME;
   pollPads();
-  if (!gb || !running || paused) return;
+  if (sys !== 'gb' || !gb || !running || paused) return;
   acc += dt;
   let n = 0;
   if (ff) {
     gb.apu.enabled = false;
-    const target = Math.round(S.ffs * dt / FRAME);
-    const t0 = performance.now();
-    for (; n < target && performance.now() - t0 < 14; n++) gb.runFrame();
+    const target = Math.round(S.ffs * dt / FRAME), t0 = performance.now();
+    for (; n < target && performance.now() - t0 < 12; n++) gb.runFrame();
     acc = 0;
   } else {
     gb.apu.enabled = !!actx;
     while (acc >= FRAME && n < 4) { gb.runFrame(); acc -= FRAME; n++; }
     if (n === 4) acc = 0;
-    const ap = gb.apu, have = ap.available();
-    if (have > ap.rate * 0.2) ap.rd = (ap.wr - Math.floor(ap.rate * 0.06) + ap.bufSize) % ap.bufSize;
+    const ap = gb.apu;
+    if (ap.available() > ap.rate * 0.2) ap.rd = (ap.wr - Math.floor(ap.rate * 0.06) + ap.bufSize) % ap.bufSize;
   }
   if (n) draw();
 }
 
 // ---------- start ----------
-if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'claude.ai')
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-setPal(S.pal); applyControls(); renderSlots();
+// The service worker gives offline play and the isolation headers GBA needs.
+if ('serviceWorker' in navigator && window.isSecureContext && location.hostname !== 'claude.ai') {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    if (!window.crossOriginIsolated) {
+      let n = 0; try { n = +sessionStorage.getItem('coi-reload') || 0; } catch (e) {}
+      if (n < 2) { try { sessionStorage.setItem('coi-reload', n + 1); } catch (e) {} location.reload(); }
+    } else { try { sessionStorage.removeItem('coi-reload'); } catch (e) {} }
+  }).catch(() => {});
+}
+setPal(S.pal); applyControls();
 requestAnimationFrame(loop);
-get('rom').then(r => { if (r && r.bytes) boot(r.bytes, r.name, true).then(() => { setPause(true); $('paused').textContent = 'Tap to play'; }); });
+loadLibrary().then(renderLibrary);
 }
 </script>
 </body>
